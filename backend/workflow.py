@@ -10,8 +10,6 @@ class State(BaseModel):
     action: Literal["create", "read", "update", "delete", "unknown"] = "unknown"
     payload: dict = {}
 
-# ---- Nodes ----
-
 async def llm_node(state: State):
     raw_output = await run_llm(state.query)
     validated = validate_crud_output(raw_output)
@@ -33,24 +31,15 @@ async def crud_node(state: State):
     action = state.action
     payload = state.payload
 
-    # -----------------------------
-    # CREATE
-    # -----------------------------
     if action == "create":
         new_id = max(p["id"] for p in people) + 1
         new_person = {"id": new_id, **payload}
         people.append(new_person)
         return {"status": "created", "person": new_person, "people": people}
 
-    # -----------------------------
-    # READ
-    # -----------------------------
     if action == "read":
         return {"status": "read", "people": people}
 
-    # -----------------------------
-    # UPDATE (by id OR name)
-    # -----------------------------
     if action == "update":
         pid = payload.get("id")
         pname = payload.get("name")
@@ -62,9 +51,6 @@ async def crud_node(state: State):
 
         return {"status": "not_found", "people": people}
 
-    # -----------------------------
-    # DELETE (by id OR name)
-    # -----------------------------
     if action == "delete":
         pid = payload.get("id")
         pname = payload.get("name")
@@ -83,13 +69,8 @@ async def crud_node(state: State):
             return {"status": "deleted", "people": people}
         return {"status": "not_found", "people": people}
 
-    # -----------------------------
-    # UNKNOWN
-    # -----------------------------
     return {"status": "unknown", "people": people}
 
-
-# ---- Build Graph ----
 
 graph = StateGraph(State)
 
@@ -102,6 +83,5 @@ graph.add_edge("crud", END)
 
 workflow = graph.compile()
 
-print(workflow.get_graph().draw_ascii())
 
 

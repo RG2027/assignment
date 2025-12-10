@@ -4,7 +4,6 @@ import time
 
 API = "http://localhost:8000"
 
-# PAGE CONFIG
 st.set_page_config(
     page_title="Natural Language CRUD",
     page_icon="🧠",
@@ -16,9 +15,6 @@ st.markdown("""
 <p style='text-align:center;color:gray;'>Powered by LangGraph • FastAPI • Streamlit</p>
 """, unsafe_allow_html=True)
 
-# -------------------------------------
-# SIDEBAR SETTINGS
-# -------------------------------------
 st.sidebar.header("⚙️ Model Settings")
 
 provider = st.sidebar.selectbox(
@@ -47,9 +43,7 @@ refresh_rate = st.sidebar.selectbox(
     format_func=lambda x: "Off" if x == 0 else f"{x} seconds"
 )
 
-# -------------------------------------
-# COMMAND INPUT
-# -------------------------------------
+
 st.subheader("💬 Enter a Natural Language Command")
 
 query = st.text_input(
@@ -63,9 +57,6 @@ if st.button("Run Command", use_container_width=True):
         st.success("✔ Command executed")
         st.json(res.json())
 
-# -------------------------------------
-# TABLE DISPLAY
-# -------------------------------------
 st.subheader("📋 People Table")
 table_placeholder = st.empty()
 
@@ -75,7 +66,6 @@ def load_table():
 
 load_table()
 
-# Auto-refresh table
 if refresh_rate > 0:
     while True:
         time.sleep(refresh_rate)
